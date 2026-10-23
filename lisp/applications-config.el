@@ -1,7 +1,9 @@
 ;; -*- lexical-binding: t; -*-
 (use-package markdown-mode
-  :hook (markdown-mode . (lambda ()
-                           (markdown-toggle-markup-hiding 1))))
+  :hook
+  (markdown-mode . flyspell-mode)
+  (markdown-mode . (lambda ()
+                     (markdown-toggle-markup-hiding 1))))
 
 (use-package elfeed
   :commands elfeed

@@ -304,7 +304,8 @@
 
 (use-package org-journal
   :custom
-  (org-journal-dir "~/ark/org/journal/"))
+  (org-journal-dir "~/ark/org/journal/")
+  (org-journal-file-format "%Y-%m-%d"))
 
 (ns/leader-spc 'override
   "oj"  '(:ignore t :wk "org journal")

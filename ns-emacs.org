@@ -856,7 +856,6 @@ This section contains the basic configuration for =org-mode= plus the configurat
 
     (ns/org-font-setup))
 #+end_src
-
 ** Org Agenda
 #+begin_src emacs-lisp :tangle "lisp/org-config.el" :mkdirp yes
   ;; Open the agenda file as the only window
@@ -1134,15 +1133,14 @@ You can add more =src= block templates below by copying one of the lines and cha
  #+begin_src emacs-lisp :tangle "lisp/org-config.el" :mkdirp yes
    (use-package org-journal
      :custom
-     (org-journal-dir "~/ark/org/journal/"))
+     (org-journal-dir "~/ark/org/journal/")
+     (org-journal-file-format "%Y-%m-%d"))
 
    (ns/leader-spc 'override
      "oj"  '(:ignore t :wk "org journal")
      "ojn" '(org-journal-new-entry :wk "new journal entry")
      "ojs" '(org-journal-search-forever :wk "search journal"))
-
  #+end_src
-
 ** Org Drill
 Org drill is a spaced repetition algorithm that uses org files as sources of "facts" to be memorized. The =Anki= application took heavy inspiration from this package.
  #+begin_src emacs-lisp :tangle "lisp/org-config.el" :mkdirp yes
@@ -1626,8 +1624,10 @@ Setup for guile scheme development.
 #+begin_src emacs-lisp :tangle "lisp/applications-config.el" :mkdirp yes
   ;; -*- lexical-binding: t; -*-
   (use-package markdown-mode
-    :hook (markdown-mode . (lambda ()
-                             (markdown-toggle-markup-hiding 1))))
+    :hook
+    (markdown-mode . flyspell-mode)
+    (markdown-mode . (lambda ()
+                       (markdown-toggle-markup-hiding 1))))
 #+end_src
 ** Elfeed
 #+begin_src emacs-lisp :tangle "lisp/applications-config.el" :mkdirp yes
