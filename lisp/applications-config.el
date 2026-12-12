@@ -263,11 +263,32 @@
 
 (use-package agent-shell
   :custom
+  ;; Opencode
   (agent-shell-opencode-authentication
    (agent-shell-opencode-make-authentication :none t))
-  (agent-shell-transcript-file-path-function nil)
-  (agent-shell-show-welcome-message nil))
+  (agent-shell-preferred-agent-config 'opencode)
 
-;; (use-package whisper
-;;   :vc (:url "https://github.com/natrys/whisper.el" :branch "master") ; YOLO
-  ;; :bind (("<f5>" . whisper-run)))
+  ;; UI
+  (agent-shell-transcript-file-path-function nil)
+  (agent-shell-show-welcome-message nil)
+  (agent-shell-show-usage-at-turn-end t)
+
+  ;; Increase verbosity
+  (agent-shell-tool-use-expand-by-default t)
+  (agent-shell-thought-process-expand-by-default nil)
+
+  )
+
+(use-package whisper
+  :bind (("<f5>" . whisper-run))
+  :config
+  (setopt whisper-install-directory "~/.local/share/"
+          whisper-install-whispercpp nil
+          whisper-model "base.en"
+          whisper-quantize "q5_1"
+          whisper-language "en"
+          whisper-translate nil
+          whisper-cursor-return 'start
+          whisper-use-threads (/ (num-processors) 2))
+          (advice-add 'whisper--find-whispercpp-main :override
+                      (lambda () (executable-find "whisper-cli"))))

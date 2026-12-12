@@ -1915,17 +1915,38 @@ The Gnu Guix interface.
 #+begin_src emacs-lisp :tangle "lisp/applications-config.el" :mkdirp yes
   (use-package agent-shell
     :custom
+    ;; Opencode
     (agent-shell-opencode-authentication
      (agent-shell-opencode-make-authentication :none t))
+    (agent-shell-preferred-agent-config 'opencode)
+
+    ;; UI
     (agent-shell-transcript-file-path-function nil)
-    (agent-shell-show-welcome-message nil))
+    (agent-shell-show-welcome-message nil)
+    (agent-shell-show-usage-at-turn-end t)
+
+    ;; Increase verbosity
+    (agent-shell-tool-use-expand-by-default t)
+    (agent-shell-thought-process-expand-by-default nil)
+
+    )
 #+end_src
 ** Whisper
 [[https://github.com/natrys/whisper.el][Whisper]] is a speech-to-text interface for emacs using OpenAI's speech recognition model.
 #+begin_src emacs-lisp :tangle "lisp/applications-config.el" :mkdirp yes
-  ;; (use-package whisper
-  ;;   :vc (:url "https://github.com/natrys/whisper.el" :branch "master") ; YOLO
-    ;; :bind (("<f5>" . whisper-run)))
+  (use-package whisper
+    :bind (("<f5>" . whisper-run))
+    :config
+    (setopt whisper-install-directory "~/.local/share/"
+            whisper-install-whispercpp nil
+            whisper-model "base.en"
+            whisper-quantize "q5_1"
+            whisper-language "en"
+            whisper-translate nil
+            whisper-cursor-return 'start
+            whisper-use-threads (/ (num-processors) 2))
+            (advice-add 'whisper--find-whispercpp-main :override
+                        (lambda () (executable-find "whisper-cli"))))
 #+end_src
 ** Ollama
 We will configure Ollama to listen on all local network interfaces. Start editing the systemd unit with the command ~sudo systemctl edit ollama.service~ and adding the following:

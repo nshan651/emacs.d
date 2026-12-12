@@ -33,8 +33,8 @@
   (setq-default python-indent-offset 2))
 
 (use-package rust-mode
-  ;; :hook
-  ;; (rust-mode . lsp-deferred)
+  :hook
+  (rust-mode . lsp-deferred)
   )
 
 (use-package lua-mode
