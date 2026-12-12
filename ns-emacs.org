@@ -1573,8 +1573,8 @@ Setup for guile scheme development.
 ** Rust
 #+begin_src emacs-lisp :tangle "lisp/programming-languages-config.el" :mkdirp yes
   (use-package rust-mode
-    ;; :hook
-    ;; (rust-mode . lsp-deferred)
+    :hook
+    (rust-mode . lsp-deferred)
     )
 #+end_src
 ** Lua
