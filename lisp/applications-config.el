@@ -273,6 +273,7 @@
   (agent-shell-show-welcome-message nil)
   (agent-shell-show-usage-at-turn-end t)
   (agent-shell-session-strategy 'prompt)
+  (agent-shell-buffer-name-format 'kebab-case)
   (shell-maker-prompt-before-killing-buffer nil)
 
   ;; Increase verbosity

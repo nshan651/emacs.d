@@ -60,6 +60,10 @@
 (keymap-global-set "C-S-c" 'copy-region-as-kill)
 (keymap-global-set "C-S-v" 'yank)
 
+(general-def '(normal visual motion)
+  :prefix "<space>"
+  "u" 'universal-argument)
+
 ;; Use visual line motions even outside of visual-line-mode buffers
 (general-def 'motion
   "j" 'evil-next-visual-line

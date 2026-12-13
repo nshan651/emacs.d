@@ -99,8 +99,6 @@ Used by `ns/focus' so each perspective remembers its own split layout."
     (persp-make-variable-persp-local 'ns/last-full-frame-buffer)
     (add-hook 'persp-created-hook #'ns/persp-reset-focus)))
 
-(ns/persp-setup-focus)
-
 (defun ns/delete-other-window ()
   "Save current window-buffer configuration and full-frame the current buffer."
   (setq ns/last-full-frame-window (selected-window))
@@ -124,6 +122,8 @@ it will restore the window configuration to prior to full-framing."
            (equal (current-buffer) ns/last-full-frame-buffer))
       (ns/restore-other-windows)
     (ns/delete-other-window)))
+
+(ns/persp-setup-focus)
 
 (ns/leader-ca 'override
   "v" 'ns/focus)

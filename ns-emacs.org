@@ -282,7 +282,6 @@ Auth source is a built in way to manage secrets in Emacs. For now I'm just using
 #+end_src
 * Keybindings
 All my keybindings are controlled by evil mode.
-
 ** Evil Keybindings
 Welcome to the dark side!  Load my custom keybindings.
 
@@ -362,6 +361,10 @@ These are basic keybindings that aren't tied to any particular package (except e
   ;; Sensible copy-paste behavior.
   (keymap-global-set "C-S-c" 'copy-region-as-kill)
   (keymap-global-set "C-S-v" 'yank)
+
+  (general-def '(normal visual motion)
+    :prefix "<space>"
+    "u" 'universal-argument)
 
   ;; Use visual line motions even outside of visual-line-mode buffers
   (general-def 'motion
@@ -1960,6 +1963,7 @@ The Gnu Guix interface.
     (agent-shell-show-welcome-message nil)
     (agent-shell-show-usage-at-turn-end t)
     (agent-shell-session-strategy 'prompt)
+    (agent-shell-buffer-name-format 'kebab-case)
     (shell-maker-prompt-before-killing-buffer nil)
 
     ;; Increase verbosity
@@ -2152,8 +2156,6 @@ Based on [[https://github.com/LouisKottmann/ns.el/tree/master][zygospore]], focu
       (persp-make-variable-persp-local 'ns/last-full-frame-buffer)
       (add-hook 'persp-created-hook #'ns/persp-reset-focus)))
 
-  (ns/persp-setup-focus)
-
   (defun ns/delete-other-window ()
     "Save current window-buffer configuration and full-frame the current buffer."
     (setq ns/last-full-frame-window (selected-window))
@@ -2177,6 +2179,8 @@ Based on [[https://github.com/LouisKottmann/ns.el/tree/master][zygospore]], focu
              (equal (current-buffer) ns/last-full-frame-buffer))
         (ns/restore-other-windows)
       (ns/delete-other-window)))
+
+  (ns/persp-setup-focus)
 
   (ns/leader-ca 'override
     "v" 'ns/focus)
