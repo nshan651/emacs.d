@@ -250,16 +250,16 @@
   (keymap-global-set "C-e q" #'ns/quickdraw-prompt))
 
 ;; Gptel keyboard shortcuts.
-(general-def 'override
-  :prefix "C-e"
-  "b" '(gptel-abort :wk "gptel abort")
-  "g" '(gptel-mode :wk "gptel mode")
-  "p" '(gptel :wk "gptel prompt")
-  "r" '(gptel-rewrite :wk "gptel rewrite")
-  "s" '(gptel-send :wk "gptel send")
-  "m" '(gptel-menu :wk "gptel menu")
-  "a" '(gptel-add :wk "gptel add")
-  "f" '(gptel-add-file :wk "gptel add file"))
+;; (general-def 'override
+;;   :prefix "C-e"
+;;   "b" '(gptel-abort :wk "gptel abort")
+;;   "g" '(gptel-mode :wk "gptel mode")
+;;   "p" '(gptel :wk "gptel prompt")
+;;   "r" '(gptel-rewrite :wk "gptel rewrite")
+;;   "s" '(gptel-send :wk "gptel send")
+;;   "m" '(gptel-menu :wk "gptel menu")
+;;   "a" '(gptel-add :wk "gptel add")
+;;   "f" '(gptel-add-file :wk "gptel add file"))
 
 (use-package agent-shell
   :custom
@@ -272,12 +272,34 @@
   (agent-shell-transcript-file-path-function nil)
   (agent-shell-show-welcome-message nil)
   (agent-shell-show-usage-at-turn-end t)
+  (agent-shell-session-strategy 'new)
+  (shell-maker-prompt-before-killing-buffer nil)
 
   ;; Increase verbosity
   (agent-shell-tool-use-expand-by-default t)
-  (agent-shell-thought-process-expand-by-default nil)
+  (agent-shell-thought-process-expand-by-default nil))
 
-  )
+;; agent-shell keybinds.
+(general-def 'override
+  :prefix "C-e"
+  ;; Start / navigate
+  "a"  '(agent-shell :wk "agent-shell (start or reuse)")
+  "m"  '(agent-shell-new-shell :wk "new agent-shell")
+  "t"  '(agent-shell-toggle :wk "toggle agent-shell window")
+  ;; Send context from anywhere
+  "s"  '(agent-shell-send-dwim :wk "send region/error at point")
+  "f"  '(agent-shell-send-file :wk "send file to agent")
+  "F"  '(agent-shell-send-other-file :wk "send file (pick) to agent")
+  "i"  '(agent-shell-send-screenshot :wk "send screenshot to agent")
+  "y"  '(agent-shell-send-clipboard-image :wk "send clipboard image")
+  "o"  '(agent-shell-insert-shell-command-output :wk "insert command output")
+  ;; Manage the conversation
+  "n"  '(agent-shell-restart :wk "restart/clear conversation")
+  "b"  '(agent-shell-fork :wk "fork session")
+  "R"  '(agent-shell-resume-session :wk "resume session by ID")
+  "p"  '(agent-shell-prompt-compose :wk "compose prompt in buffer")
+  "w"  '(agent-shell-new-worktree-shell :wk "new worktree + shell")
+  "I"  '(agent-shell-copy-session-id :wk "copy session ID"))
 
 (use-package whisper
   :bind (("<f5>" . whisper-run))
