@@ -272,12 +272,24 @@
   (agent-shell-transcript-file-path-function nil)
   (agent-shell-show-welcome-message nil)
   (agent-shell-show-usage-at-turn-end t)
-  (agent-shell-session-strategy 'new)
+  (agent-shell-session-strategy 'prompt)
   (shell-maker-prompt-before-killing-buffer nil)
 
   ;; Increase verbosity
   (agent-shell-tool-use-expand-by-default t)
-  (agent-shell-thought-process-expand-by-default nil))
+  (agent-shell-thought-process-expand-by-default nil)
+  :config
+
+  ;; Evil state-specific RET behavior: insert mode = newline, normal mode = send
+  (evil-define-key 'insert agent-shell-mode-map (kbd "RET") #'newline)
+  (evil-define-key 'normal agent-shell-mode-map (kbd "RET") #'comint-send-input)
+
+  ;; Configure *agent-shell-diff* buffers to start in Emacs state
+  (add-hook 'diff-mode-hook
+            (lambda ()
+              (when (string-match-p "\\*agent-shell-diff\\*" (buffer-name))
+                (evil-emacs-state))))
+  )
 
 ;; agent-shell keybinds.
 (general-def 'override
@@ -313,4 +325,5 @@
           whisper-cursor-return 'start
           whisper-use-threads (/ (num-processors) 2))
           (advice-add 'whisper--find-whispercpp-main :override
-                      (lambda () (executable-find "whisper-cli"))))
+                      (lambda () (executable-find "whisper-cli")))
+          )

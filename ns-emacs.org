@@ -64,7 +64,7 @@ These are general frame settngs. Notice the frame-resize-pixelwise and frame-inh
   (menu-bar--display-line-numbers-mode-relative)
 
   ;; Disable line numbers for some modes
-  (dolist (mode '(agent-shell-mode
+  (dolist (mode '(agent-shell-mode-hook
                   eshell-mode-hook
                   org-mode-hook
                   term-mode-hook
@@ -783,10 +783,11 @@ The [[https://github.com/minad/marginalia][Marginalia]] package adds marginalia 
 ** Indent Bars
 =indent-bars= shows thin vertical guides at each indentation level.
 #+begin_src emacs-lisp :tangle "lisp/ui-config.el" :mkdirp yes
-  (use-package indent-bars
-    :hook (prog-mode . indent-bars-mode)
-    :custom
-    (indent-bars-color '(highlight :face-bg t :blend 0.5)))
+  ;; (use-package indent-bars
+  ;;   :hook (prog-mode . indent-bars-mode)
+  ;;          (org-src-mode . (lambda () (indent-bars-mode -1)))
+  ;;   :custom
+    ;; (indent-bars-color '(highlight :face-bg t :blend 0.5)))
 #+end_src
 * Org
 My capture templates, agenda views, and other Org customizations can be found in [[ns-orgmode.org]].
@@ -1635,9 +1636,6 @@ Setup for guile scheme development.
 #+begin_src emacs-lisp :tangle "lisp/terminal-config.el" :mkdirp yes
   (use-package vterm
     :commands (vterm vterm-other-window)
-    :bind (("C-c v" . vterm)
-           :map vterm-mode-map
-           ("C-q"   . vterm-send-next-key)) ; send the next key straight to the terminal
     :custom
     (vterm-max-scrollback 1000000)
     (vterm-timer-delay 0.02)               ; snappier redraws (default 0.1)
@@ -1961,12 +1959,24 @@ The Gnu Guix interface.
     (agent-shell-transcript-file-path-function nil)
     (agent-shell-show-welcome-message nil)
     (agent-shell-show-usage-at-turn-end t)
-    (agent-shell-session-strategy 'new)
+    (agent-shell-session-strategy 'prompt)
     (shell-maker-prompt-before-killing-buffer nil)
 
     ;; Increase verbosity
     (agent-shell-tool-use-expand-by-default t)
-    (agent-shell-thought-process-expand-by-default nil))
+    (agent-shell-thought-process-expand-by-default nil)
+    :config
+
+    ;; Evil state-specific RET behavior: insert mode = newline, normal mode = send
+    (evil-define-key 'insert agent-shell-mode-map (kbd "RET") #'newline)
+    (evil-define-key 'normal agent-shell-mode-map (kbd "RET") #'comint-send-input)
+
+    ;; Configure *agent-shell-diff* buffers to start in Emacs state
+    (add-hook 'diff-mode-hook
+              (lambda ()
+                (when (string-match-p "\\*agent-shell-diff\\*" (buffer-name))
+                  (evil-emacs-state))))
+    )
 
   ;; agent-shell keybinds.
   (general-def 'override
@@ -2005,7 +2015,8 @@ The Gnu Guix interface.
             whisper-cursor-return 'start
             whisper-use-threads (/ (num-processors) 2))
             (advice-add 'whisper--find-whispercpp-main :override
-                        (lambda () (executable-find "whisper-cli"))))
+                        (lambda () (executable-find "whisper-cli")))
+            )
 #+end_src
 ** Ollama
 We will configure Ollama to listen on all local network interfaces. Start editing the systemd unit with the command ~sudo systemctl edit ollama.service~ and adding the following:

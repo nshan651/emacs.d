@@ -40,9 +40,6 @@
 
 (use-package vterm
   :commands (vterm vterm-other-window)
-  :bind (("C-c v" . vterm)
-         :map vterm-mode-map
-         ("C-q"   . vterm-send-next-key)) ; send the next key straight to the terminal
   :custom
   (vterm-max-scrollback 1000000)
   (vterm-timer-delay 0.02)               ; snappier redraws (default 0.1)

@@ -226,7 +226,8 @@ folder, otherwise delete a character backward"
   ([remap describe-variable] . helpful-variable)
   ([remap describe-key] . helpful-key))
 
-(use-package indent-bars
-  :hook (prog-mode . indent-bars-mode)
-  :custom
-  (indent-bars-color '(highlight :face-bg t :blend 0.5)))
+;; (use-package indent-bars
+;;   :hook (prog-mode . indent-bars-mode)
+;;          (org-src-mode . (lambda () (indent-bars-mode -1)))
+;;   :custom
+  ;; (indent-bars-color '(highlight :face-bg t :blend 0.5)))

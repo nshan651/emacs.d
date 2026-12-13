@@ -48,7 +48,7 @@
 (menu-bar--display-line-numbers-mode-relative)
 
 ;; Disable line numbers for some modes
-(dolist (mode '(agent-shell-mode
+(dolist (mode '(agent-shell-mode-hook
                 eshell-mode-hook
                 org-mode-hook
                 term-mode-hook
