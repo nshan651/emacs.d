@@ -683,6 +683,11 @@ Linear undo while maintaining all history.
       :bind (:map minibuffer-local-map
                   ("<backspace>" . ns/minibuffer-backward-kill)))
 
+  (use-package vertico-posframe
+    :after vertico
+    :config
+    (vertico-posframe-mode 1))
+
     ;; A few more useful configurations...
     (use-package emacs
       :init
@@ -822,7 +827,6 @@ This section contains the basic configuration for =org-mode= plus the configurat
   (defun ns/org-mode-setup ()
     (org-indent-mode)
     (flyspell-mode)
-    ;; (variable-pitch-mode)
     (visual-line-mode 1))
 
   (use-package org
@@ -859,40 +863,60 @@ This section contains the basic configuration for =org-mode= plus the configurat
     (advice-add 'org-refile :after 'org-save-all-org-buffers)
 
     (ns/org-font-setup))
+
+    (use-package org-super-agenda
+      :after org-agenda
+      :config
+      ;; Empty keymap prevents super agenda from inheriting original Emacs bindings.
+      (setq org-super-agenda-header-map (make-sparse-keymap))
+      (org-super-agenda-mode)
+      :custom-face
+      (org-super-agenda-header
+       ((t (:foreground
+            "#2fafef"
+            ;; "#89b4fa"
+                        ;:background "#313244"
+                        :weight bold
+                        :height 1.0))))
+      )
 #+end_src
 ** Org Agenda
 #+begin_src emacs-lisp :tangle "lisp/org-config.el" :mkdirp yes
   ;; Open the agenda file as the only window
   (setq org-agenda-window-setup 'only-window)
   (setq org-agenda-files
-        '("~/ark/org/agenda/todo.org"       ; General unsorted todo items.
-          "~/ark/org/agenda/inbox.org"      ; TBD!
-          "~/ark/org/agenda/contacts.org"   ; Contacts list.
-          "~/ark/org/agenda/projects.org"   ; Project mgmt.
-          ))
+        '("~/ark/org/agenda/todo.org"
+          "~/ark/org/agenda/inbox.org"
+          "~/ark/org/agenda/projects.org"))
 
   (setq org-agenda-span 'day
         org-agenda-start-with-log-mode t
         org-agenda-window-setup 'current-window)
 
   (setq org-todo-keywords
-        '((sequence "TODO(t)" "NEXT(n)" "REVIEW(v)" "WAIT(w)" "|" "DONE(d)" "CANC(c)")
-          (sequence "BUG(B)" "TRIAGE(T)" "FIX(F)" "|" "RESOLVED(R)" "INVALID(I)" "CANC(c)")
-          (sequence "GOAL(g)" "|" "DONE(d)")
-          (sequence "CONTACT(C)")))
+        '((sequence "TODO(t)" "NEXT(n)" "WAIT(w)" "|" "DONE(d)" "CANC(c)")))
 
   ;; Check colors with `list-colors-display'
   (setq org-todo-keyword-faces
-        '(("CONTACT" . (:foreground "goldenrod" :weight bold))
-          ("WAIT" . (:foreground "HotPink2" :weight bold))
-          ("GOAL" . (:foreground "steelblue" :weight bold))))
+        '(("GOAL" . (:foreground "orange red" :weight bold))
+          ("WAIT" . (:foreground "HotPink2" :weight bold))))
 
   (defun ns/org-archive-targets()
     "Expand the contents of the archive dir."
     (directory-files (expand-file-name "agenda/archive" org-directory) t ".org"))
 
+  ;; :project: and :unit: mark one heading only, not its children.
+  (setq org-tags-exclude-from-inheritance '("project" "unit"))
+
+  ;; A unit is stuck if nothing in it is NEXT or WAIT.
+  ;(setq org-stuck-projects
+  ;      '("+unit-someday/-DONE-CANC" ("NEXT" "WAIT") nil ""))
+
   (setq org-refile-targets
-        '((ns/org-archive-targets :maxlevel . 1)))
+        '(("~/ark/org/agenda/projects.org" :maxlevel . 3)
+          (ns/org-archive-targets :maxlevel . 1))
+        org-refile-use-outline-path 'file
+        org-outline-path-complete-in-steps nil)
 
   ;; Put mutually exclusive tags inside the group blocks.
   (setq org-tag-alist
@@ -924,8 +948,6 @@ This section contains the basic configuration for =org-mode= plus the configurat
           ("@email" . ?e)
           ("@medical" . ?m)
           ("@system" . ?s)
-          ("@idea" . ?i)
-          ("@recurring" . ?R)
           (:endgrouptag)
 
           ;; Workflow states
@@ -939,6 +961,12 @@ This section contains the basic configuration for =org-mode= plus the configurat
 
   (setq org-use-tag-inheritance "^@")
 
+  ;;; ----- Time Tracking -----
+  ;; Clock in on the current task when setting a timer
+  (add-hook 'org-timer-set-hook #'org-clock-in)
+  ;; Clock out of the current task when the timer is complete
+  (add-hook 'org-timer-done-hook #'org-clock-out)
+
   ;; Configure custom agenda views
   ;; More on agenda view commands at `https://emacsdocs.org/docs/org/Agenda-Commands'
   ;; Tip: run `describe-mode' (C-h m) to bring up commands to run while in the agenda.
@@ -946,29 +974,50 @@ This section contains the basic configuration for =org-mode= plus the configurat
         `(("d" "Dashboard"
            ((agenda ""
                     ((org-agenda-span 7)
+                     ;; (org-agenda-start-on-weekday nil)
                      (org-deadline-warning-days 0)
                      (org-scheduled-past-days 0)
                      (org-agenda-day-face-function (lambda (date) 'org-agenda-date))
                      (org-agenda-format-date "%A %-e %B %Y")
                      (org-agenda-skip-function '(org-agenda-skip-entry-if 'todo 'done))))
-            (tags-todo "+PRIORITY=\"A\""
-                       ((org-agenda-overriding-header "High Priority")))
-            (tags-todo "+followup" ((org-agenda-overriding-header "Needs Follow Up")))
-            (todo "NEXT"
-                  ((org-agenda-overriding-header "Next Actions")
-                   (org-agenda-max-todos nil)))
-            (todo "TODO"
-                  ((org-agenda-overriding-header "Unprocessed Inbox Tasks")
-                   (org-agenda-files '("~/ark/org/agenda/inbox.org"))
-                   (org-agenda-text-search-extra-files nil)))
+
+          ;(tags-todo "+unit+TODO=\"NEXT\"|CATEGORY=\"inbox\"+TODO=\"NEXT\""
+          (todo "NEXT"
+                     ((org-agenda-overriding-header "Next Actions")
+                      (org-agenda-prefix-format "  %:c ")
+                      (org-agenda-sorting-strategy '(category-keep))
+                      (org-super-agenda-groups
+                       '((:name none :category "inbox" :order 0)
+                         (:auto-parent t :order 1)))))
+
+          (tags-todo "+unit+TODO=\"WAIT\"|CATEGORY=\"inbox\"+TODO=\"WAIT\""
+                  ((org-agenda-overriding-header "Waiting On")
+                   (org-agenda-prefix-format "  %:c ")
+                   (org-agenda-sorting-strategy '(category-keep))
+                   (org-super-agenda-groups
+                    '((:name none :category "inbox" :order 0)
+                      (:auto-parent t :order 1)))))
+            ;;(tags-todo "+@followup" ((org-agenda-overriding-header "Follow Up")))
+            ;; (todo "TODO"
+            ;;       ((org-agenda-overriding-header "Unprocessed Inbox Tasks")
+            ;;        (org-agenda-files '("~/ark/org/agenda/inbox.org"))
+            ;;        (org-agenda-text-search-extra-files nil)))
+            ;; (stuck ""
+            ;;        ((org-agenda-overriding-header "Stuck Units")
+            ;;         (org-agenda-prefix-format "  %b")))
+            (alltodo ""
+                     ((org-agenda-overriding-header "Inbox")
+                      (org-agenda-files '("~/ark/org/agenda/inbox.org"))))
             (agenda "" ((org-agenda-span 14)
                         (org-agenda-start-day "+7d")
+                        (org-agenda-start-on-weekday nil)
                         (org-deadline-warning-days 0)
                         (org-agenda-block-separator nil)
-                        (org-agenda-day-face-function (lambda (date) 'org-agenda-date))
                         (org-agenda-format-date "%A %-e %B %Y")
                         (org-agenda-entry-types '(:deadline :scheduled))
+                        (org-agenda-day-face-function (lambda (date) 'org-agenda-date))
                         (org-agenda-overriding-header "Upcoming Deadlines (+14d)")))))
+
           ("p" "Planning"
            ((tags-todo "+@planning"
                        ((org-agenda-overriding-header "Planning Tasks")))
@@ -993,14 +1042,9 @@ This section contains the basic configuration for =org-mode= plus the configurat
                                   ":END:\n\n"
                                   "%a%?")))
           `(("t" "Tasks")
-
-            ;; ("tt" "Task" entry (file "~/ark/org/agenda/todo.org")
-            ;;  "* TODO %?\n  %U\n  %a\n  %i" :empty-lines 1)
-
             ("tt" "Task to do" entry
-             (file+headline "agenda/todo.org" "Tasks")
+             (file+headline "agenda/inbox.org" "Tasks")
              ,(concat "* TODO %^{Title} %^g\n" without-time))
-             ;; :empty-lines-after 1)
 
             ("ts" "Clocked Entry Subtask" entry (clock)
              "* TODO %?\n  %U\n  %a\n  %i" :empty-lines 1)
@@ -1020,7 +1064,6 @@ This section contains the basic configuration for =org-mode= plus the configurat
 
             )))
 #+end_src
-
 ** Nicer Heading Bullets
 org-bullets replaces the heading stars in org-mode buffers with nicer looking characters that you can control.
 

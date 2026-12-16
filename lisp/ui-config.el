@@ -148,6 +148,11 @@ folder, otherwise delete a character backward"
     :bind (:map minibuffer-local-map
                 ("<backspace>" . ns/minibuffer-backward-kill)))
 
+(use-package vertico-posframe
+  :after vertico
+  :config
+  (vertico-posframe-mode 1))
+
   ;; A few more useful configurations...
   (use-package emacs
     :init
