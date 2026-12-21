@@ -76,9 +76,9 @@
 ;; Open the agenda file as the only window
 (setq org-agenda-window-setup 'only-window)
 (setq org-agenda-files
-      '("~/ark/org/agenda/todo.org"
-        "~/ark/org/agenda/inbox.org"
-        "~/ark/org/agenda/projects.org"))
+      '("~/ark/org/agenda/inbox.org"
+        "~/ark/org/agenda/projects.org"
+        "~/ark/org/agenda/cron.org"))
 
 (setq org-agenda-span 'day
       org-agenda-start-with-log-mode t
@@ -100,8 +100,8 @@
 (setq org-tags-exclude-from-inheritance '("project" "unit"))
 
 ;; A unit is stuck if nothing in it is NEXT or WAIT.
-;(setq org-stuck-projects
-;      '("+unit-someday/-DONE-CANC" ("NEXT" "WAIT") nil ""))
+                                        ;(setq org-stuck-projects
+                                        ;      '("+unit-someday/-DONE-CANC" ("NEXT" "WAIT") nil ""))
 
 (setq org-refile-targets
       '(("~/ark/org/agenda/projects.org" :maxlevel . 3)
@@ -152,7 +152,7 @@
 
 (setq org-use-tag-inheritance "^@")
 
-;;; ----- Time Tracking -----
+  ;;; ----- Time Tracking -----
 ;; Clock in on the current task when setting a timer
 (add-hook 'org-timer-set-hook #'org-clock-in)
 ;; Clock out of the current task when the timer is complete
@@ -165,39 +165,29 @@
       `(("d" "Dashboard"
          ((agenda ""
                   ((org-agenda-span 7)
-                   ;; (org-agenda-start-on-weekday nil)
+                   (org-agenda-start-on-weekday nil)
                    (org-deadline-warning-days 0)
                    (org-scheduled-past-days 0)
                    (org-agenda-day-face-function (lambda (date) 'org-agenda-date))
                    (org-agenda-format-date "%A %-e %B %Y")
                    (org-agenda-skip-function '(org-agenda-skip-entry-if 'todo 'done))))
-
-        ;(tags-todo "+unit+TODO=\"NEXT\"|CATEGORY=\"inbox\"+TODO=\"NEXT\""
-        (todo "NEXT"
-                   ((org-agenda-overriding-header "Next Actions")
-                    (org-agenda-prefix-format "  %:c ")
-                    (org-agenda-sorting-strategy '(category-keep))
-                    (org-super-agenda-groups
-                     '((:name none :category "inbox" :order 0)
-                       (:auto-parent t :order 1)))))
-
-        (tags-todo "+unit+TODO=\"WAIT\"|CATEGORY=\"inbox\"+TODO=\"WAIT\""
-                ((org-agenda-overriding-header "Waiting On")
-                 (org-agenda-prefix-format "  %:c ")
-                 (org-agenda-sorting-strategy '(category-keep))
-                 (org-super-agenda-groups
-                  '((:name none :category "inbox" :order 0)
-                    (:auto-parent t :order 1)))))
-          ;;(tags-todo "+@followup" ((org-agenda-overriding-header "Follow Up")))
-          ;; (todo "TODO"
-          ;;       ((org-agenda-overriding-header "Unprocessed Inbox Tasks")
-          ;;        (org-agenda-files '("~/ark/org/agenda/inbox.org"))
-          ;;        (org-agenda-text-search-extra-files nil)))
-          ;; (stuck ""
-          ;;        ((org-agenda-overriding-header "Stuck Units")
-          ;;         (org-agenda-prefix-format "  %b")))
+          (tags-todo "LEVEL=2+TODO=\"NEXT\"|CATEGORY=\"inbox\"+TODO=\"NEXT\""
+                     ((org-agenda-overriding-header "Next Actions")
+                      (org-agenda-prefix-format "  %:c ")
+                      (org-agenda-sorting-strategy '(category-keep))
+                      (org-super-agenda-groups
+                       '((:name none :category "inbox" :order 0)
+                         (:auto-parent t :order 1)))))
+          (tags-todo "LEVEL=2+TODO=\"WAIT\"|CATEGORY=\"inbox\"+TODO=\"WAIT\""
+                     ((org-agenda-overriding-header "Waiting On")
+                      (org-agenda-prefix-format "  %:c ")
+                      (org-agenda-sorting-strategy '(category-keep))
+                      (org-super-agenda-groups
+                       '((:name none :category "inbox" :order 0)
+                         (:auto-parent t :order 1)))))
           (alltodo ""
                    ((org-agenda-overriding-header "Inbox")
+                    (org-super-agenda-groups nil)
                     (org-agenda-files '("~/ark/org/agenda/inbox.org"))))
           (agenda "" ((org-agenda-span 14)
                       (org-agenda-start-day "+7d")
@@ -209,51 +199,43 @@
                       (org-agenda-day-face-function (lambda (date) 'org-agenda-date))
                       (org-agenda-overriding-header "Upcoming Deadlines (+14d)")))))
 
-        ("p" "Planning"
-         ((tags-todo "+@planning"
-                     ((org-agenda-overriding-header "Planning Tasks")))
-          (tags-todo "-{.*}"
-                     ((org-agenda-overriding-header "Untagged Tasks")))
-          (todo ".*" ((org-agenda-files '("~/ark/org/agenda/inbox.org"))
-                      (org-agenda-overriding-header "Unprocessed Inbox Items")))))
-
         ))
 
+(defun ns/org-goto-level (level prompt)
+  "Pick an unfinished heading at LEVEL in this buffer and go to it."
+  (let ((org-refile-targets `((nil :level . ,level)))
+        (org-refile-use-outline-path t)
+        (org-outline-path-complete-in-steps nil)
+        (org-refile-target-verify-function
+         (lambda () (not (org-entry-is-done-p)))))
+    (goto-char (nth 3 (org-refile-get-location prompt)))))
+
 (setq org-capture-templates
-      (let* ((without-time (concat ":PROPERTIES:\n"
-                                   ":CAPTURED: %U\n"
-                                   ":ID: %(org-id-new)\n"
-                                   ":END:\n\n"
-                                   "%a\n%?"))
-             (with-time (concat "DEADLINE: %^T\n"
-                                ":PROPERTIES:\n"
-                                ":CAPTURED: %U\n"
-                                ":ID: %(org-id-new)\n"
-                                ":APPT_WARNTIME: 20\n"
-                                ":END:\n\n"
-                                "%a%?")))
+      (let* ((props (concat ":PROPERTIES:\n"
+                            ":CAPTURED: %U\n"
+                            ":ID: %(org-id-new)\n"))
+             (without-time (concat props ":END:\n\n%a\n%?"))
+             (with-time (concat "DEADLINE: %^T\n" props
+                                ":APPT_WARNTIME: 20\n:END:\n\n%a\n%?")))
         `(("t" "Tasks")
-          ("tt" "Task to do" entry
-           (file+headline "agenda/inbox.org" "Tasks")
+          ("tt" "Task to do" entry (file+headline "agenda/inbox.org" "Tasks")
            ,(concat "* TODO %^{Title} %^g\n" without-time))
+          ("td" "Task with deadline" entry (file+headline "agenda/inbox.org" "Tasks")
+           ,(concat "* TODO %^{Title} %^g\n" with-time))
+          ("tr" "Recurring task" entry (file+headline "agenda/cron.org" "Recurring")
+           ,(concat "* TODO %^{Title}\n"
+                    "SCHEDULED: <%(org-read-date nil nil nil \"First date\") %^{Repeat|+1w|+1d|+1m|+1y}>\n"
+                    without-time))
 
-          ("ts" "Clocked Entry Subtask" entry (clock)
-           "* TODO %?\n  %U\n  %a\n  %i" :empty-lines 1)
-          ("tr" "Recurring Task" entry (file+headline "agenda/todo.org" "Recurring")
-           "* TODO %?\n  %U\n  %a\n  %i" :empty-lines 1)
-
-          ;; Projects
           ("p" "Projects")
-          ("pt" "Task" entry (file "agenda/projects.org")
-           "* PROJECT %?\n  %U\n  %a\n  %i" :empty-lines 1)
-          ("ps" "Clocked Entry Subtask" entry (clock)
-           "* PROJECT %?\n  %U\n  %a\n  %i" :empty-lines 1)
-
-          ;; Contacts
-          ("c" "Contacts" entry (file "agenda/contacts.org")
-           "* CONTACT %^{Name}\n:PROPERTIES:\n:BIRTHDAY: %^{Specify birthday}t\n:PHONE: %^{Phone number}\n:END:\n%?" :empty-lines 1)
-
-          )))
+          ("pn" "New project" entry (file "agenda/projects.org")
+           ,(concat "* %^{Project} [/]\n" without-time) :empty-lines 1)
+          ("pt" "Project task" entry
+           (file+function "agenda/projects.org" (lambda () (ns/org-goto-level 1 "Project")))
+           ,(concat "* TODO %^{Task} [/]\n" without-time))
+          ("ps" "Project subtask" entry
+           (file+function "agenda/projects.org" (lambda () (ns/org-goto-level 2 "Task"))
+           ,(concat "* TODO %^{Subtask}\n" without-time))))))
 
 (use-package org-bullets
   :hook (org-mode . org-bullets-mode)
