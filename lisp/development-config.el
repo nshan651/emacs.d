@@ -54,7 +54,7 @@
 (use-package consult-eglot
   :after (consult eglot)
   :bind (:map eglot-mode-map
-         ("C-c l d" . consult-eglot-symbols)))
+              ("C-c l d" . consult-eglot-symbols)))
 
 (use-package dap-mode
   :after eglot-mode
@@ -85,7 +85,7 @@
   :demand t
   :config
   ;; Necessary for my personal snippets to override some of these
-(yas-reload-all))
+  (yas-reload-all))
 
 (use-package consult-yasnippet
   :disabled t

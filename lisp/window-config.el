@@ -18,35 +18,110 @@
     (unless existing
       (magit-project-status))))
 
-(ns/leader-t 'override
-  "s" '(ns/command-control :wk "Setup workspace"))
+    (ns/leader-t 'override
+      "s" '(ns/command-control :wk "Setup workspace"))
 
-(ns/leader-ca 'persp-mode-map
-  "s"  '(persp-switch :wk "query or create persp")
-  "c" '(lambda () (interactive)
-         (persp-kill (persp-current-name))
-         :wk "kill current persp")
-  "r"  '(persp-rename :wk "rename a persp")
-  ;; Buffer management
-  "a"  '(persp-add-buffer :wk "add buffer to current persp")
-  "A"  '(persp-set-buffer :wk "add buffer to current persp, remove from others")
-  "b"  '(persp-switch-to-buffer* :wk "switch to persp buffer")
-  ;; Switch perspectives
-  "n"  '(persp-next :wk "next persp")
-  "p"  '(persp-prev :wk "previous persp")
-  ;; Merging and importing
-  "m"  '(persp-merge :wk "merge buffers into another persp")
-  "u"  '(persp-unmerge :wk "undo effects of `persp-merge'")
-  "i"  '(persp-import :wk "import a given perspective from another frame")
-  ;; Save and load perspectives
-  "C-s"  '(persp-state-save :wk "Save all persps in all frames to a file")
-  "C-l"  '(persp-state-load :wk "load all persps from a file")
-)
+    (ns/leader-ca 'persp-mode-map
+      "s"  '(persp-switch :wk "query or create persp")
+      "c" '(lambda () (interactive)
+             (persp-kill (persp-current-name))
+             :wk "kill current persp")
+      "r"  '(persp-rename :wk "rename a persp")
+      ;; Buffer management
+      "a"  '(persp-add-buffer :wk "add buffer to current persp")
+      "A"  '(persp-set-buffer :wk "add buffer to current persp, remove from others")
+      "b"  '(persp-switch-to-buffer* :wk "switch to persp buffer")
+      ;; Switch perspectives
+      "n"  '(persp-next :wk "next persp")
+      "p"  '(persp-prev :wk "previous persp")
+      ;; Merging and importing
+      "m"  '(persp-merge :wk "merge buffers into another persp")
+      "u"  '(persp-unmerge :wk "undo effects of `persp-merge'")
+      "i"  '(persp-import :wk "import a given perspective from another frame")
+      ;; Save and load perspectives
+      "C-s"  '(persp-state-save :wk "Save all persps in all frames to a file")
+      "C-l"  '(persp-state-load :wk "load all persps from a file")
+      )
 
-(ns/leader-spc
-  "bb" '(persp-switch-to-buffer* :wk "switch to persp buffer")
-  "k" '(persp-kill-buffer* :wk "kill persp buffer")
-  )
+    (ns/leader-spc
+      "bb" '(persp-switch-to-buffer* :wk "switch to persp buffer")
+      "k" '(persp-kill-buffer* :wk "kill persp buffer")
+      )
+
+(defvar ns/org-worktree-capture-project nil)
+
+
+(defun ns/org-worktree-capture-target ()
+  "Find the level-1 project heading in the current capture buffer."
+  (goto-char (point-min))
+  (let ((case-fold-search nil)
+        (heading-regexp
+         (format "^\\* %s\\(?: \\[.*\\]\\)?[ \t]*$"
+                 (regexp-quote ns/org-worktree-capture-project))))
+    (if (re-search-forward heading-regexp nil t)
+        (beginning-of-line)
+      (user-error "Project not found: %s"
+                  ns/org-worktree-capture-project))))
+
+(defun ns/worktree-create ()
+  "Create a Git worktree, perspective, and corresponding Org project task."
+  (interactive)
+  (let* ((source-root (magit-toplevel))
+         (project-dir
+          (file-name-directory (directory-file-name source-root)))
+         (project-name
+          (file-name-nondirectory
+           (directory-file-name project-dir)))
+         (branch (read-string "New branch: "))
+         (worktree-name
+          (replace-regexp-in-string "/" "-" branch))
+         (worktree
+          (expand-file-name worktree-name project-dir))
+         (start-point
+          (or (magit-get-current-branch) "HEAD"))
+         (projects-file
+          (expand-file-name "agenda/projects.org" org-directory)))
+
+    (unless (and branch (not (string-empty-p branch)))
+      (user-error "Branch name cannot be empty"))
+
+    (when (file-exists-p worktree)
+      (user-error "Worktree already exists: %s" worktree))
+
+    ;; 1. Create the worktree and branch.
+    (magit-worktree-branch worktree branch start-point)
+
+    (unless (file-directory-p worktree)
+      (user-error "Worktree creation failed: %s" worktree))
+
+    ;; 2. Create the project task using the existing capture workflow.
+    (let* ((ns/org-worktree-capture-project project-name)
+           (template
+            (format
+             "* TODO %s [/]\n:PROPERTIES:\n:CAPTURED: %%U\n:ID: %%(org-id-new)\n:END:\n\n[[file:%s/][Worktree]]\n"
+             (replace-regexp-in-string "%" "%%" branch)
+             (replace-regexp-in-string "%" "%%" worktree)))
+           (org-capture-templates
+            (append
+             org-capture-templates
+             `(("pw" "Worktree project task" entry
+                (file+function ,projects-file
+                               ns/org-worktree-capture-target)
+                ,template
+                :immediate-finish t
+                :empty-lines 1)))))
+
+      (org-capture nil "pw"))
+
+    ;; 3. Switch to a perspective named after the branch.
+    (persp-switch branch)
+
+    ;; 4. Open Magit in that perspective.
+    (let ((default-directory worktree))
+      (magit-project-status))))
+
+  (ns/leader-t 'override
+    "n" '(ns/worktree-create :wk "Setup task"))
 
 (use-package popper
   :init

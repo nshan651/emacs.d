@@ -20,7 +20,7 @@
   (rcirc-default-full-name "ns")
   (rcirc-server-alist '(
                         ("irc.libera.chat"
-			             :channels ("#emacs" "#guix")
+			                   :channels ("#emacs" "#guix")
                          :port 6697
                          :encryption tls
                          )))
@@ -62,15 +62,15 @@
   (org-icalendar-use-deadline '(event-if-todo event-if-not-todo todo-due))
   (org-icalendar-use-scheduled '(event-if-todo event-if-not-todo todo-start))
   (org-icalendar-with-timestamps t)
-)
+  )
 
 ;; (use-package guix)
 
 (use-package org-present
   :bind
   (:map org-mode-map
-              ("C-<f12>" . org-present)
-              ("C-w f"   . org-present-toggle-one-big-page)))
+        ("C-<f12>" . org-present)
+        ("C-w f"   . org-present-toggle-one-big-page)))
 
 (use-package gptel
   :custom
@@ -325,6 +325,6 @@
           whisper-translate nil
           whisper-cursor-return 'start
           whisper-use-threads (/ (num-processors) 2))
-          (advice-add 'whisper--find-whispercpp-main :override
-                      (lambda () (executable-find "whisper-cli")))
-          )
+  (advice-add 'whisper--find-whispercpp-main :override
+              (lambda () (executable-find "whisper-cli")))
+  )

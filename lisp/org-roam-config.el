@@ -14,28 +14,28 @@
   )
 
 (use-package consult-org-roam
- :after org-roam
- :custom
- ;; Use `ripgrep' for searching with `consult-org-roam-search'
- (consult-org-roam-grep-func #'consult-ripgrep)
- ;; Configure a custom narrow key for `consult-buffer'
- (consult-org-roam-buffer-narrow-key ?r)
- ;; Display org-roam buffers right after non-org-roam buffers
- ;; in consult-buffer (and not down at the bottom)
- (consult-org-roam-buffer-after-buffers t)
- :config
- (consult-org-roam-mode 1)
- ;; Eventually suppress previewing for certain functions
- (consult-customize
-  consult-org-roam-forward-links
-  :preview-key "M-.")
- :bind
- ;; Define some convenient keybindings as an addition
- ("C-c n e" . consult-org-roam-file-find)
- ("C-c n b" . consult-org-roam-backlinks)
- ("C-c n B" . consult-org-roam-backlinks-recursive)
- ("C-c n l" . consult-org-roam-forward-links)
- ("C-c n r" . consult-org-roam-search))
+  :after org-roam
+  :custom
+  ;; Use `ripgrep' for searching with `consult-org-roam-search'
+  (consult-org-roam-grep-func #'consult-ripgrep)
+  ;; Configure a custom narrow key for `consult-buffer'
+  (consult-org-roam-buffer-narrow-key ?r)
+  ;; Display org-roam buffers right after non-org-roam buffers
+  ;; in consult-buffer (and not down at the bottom)
+  (consult-org-roam-buffer-after-buffers t)
+  :config
+  (consult-org-roam-mode 1)
+  ;; Eventually suppress previewing for certain functions
+  (consult-customize
+   consult-org-roam-forward-links
+   :preview-key "M-.")
+  :bind
+  ;; Define some convenient keybindings as an addition
+  ("C-c n e" . consult-org-roam-file-find)
+  ("C-c n b" . consult-org-roam-backlinks)
+  ("C-c n B" . consult-org-roam-backlinks-recursive)
+  ("C-c n l" . consult-org-roam-forward-links)
+  ("C-c n r" . consult-org-roam-search))
 
 ;; Keybindings
 (ns/leader-spc
@@ -48,25 +48,25 @@
   "nj" '(org-roam-dailies-capture-today :wk "org roam dailies capture today"))
 
 (setq org-roam-capture-templates
-  '(("m" "main" plain
-      "%?"
-      :if-new
-      (file+head "main/%<%Y%m%d%H%M%S>-${slug}.org"
-                 "#+title: ${title}\n#+options: tex:t toc:nil\n#+startup: inlineimages latexpreview\n")
-      :immediate-finish t
-      :unnarrowed t)
-      ("r" "reference" plain "%?"
-      :if-new
-      (file+head "reference/%<%Y%m%d%H%M%S>-${slug}.org"
-                 "#+title: ${title}\n#+options: tex:t toc:nil\n#+startup: inlineimages latexpreview\n#+filetags: :reference:\n")
-      :immediate-finish t
-      :unnarrowed t)
-      ("a" "article" plain "%?"
-      :if-new
-      (file+head "articles/%<%Y%m%d%H%M%S>-${slug}.org"
-                 "#+title: ${title}\n#+options: tex:t toc:nil\n#+startup: inlineimages latexpreview\n#+filetags: :article:\n")
-      :immediate-finish t
-      :unnarrowed t)))
+      '(("m" "main" plain
+         "%?"
+         :if-new
+         (file+head "main/%<%Y%m%d%H%M%S>-${slug}.org"
+                    "#+title: ${title}\n#+options: tex:t toc:nil\n#+startup: inlineimages latexpreview\n")
+         :immediate-finish t
+         :unnarrowed t)
+        ("r" "reference" plain "%?"
+         :if-new
+         (file+head "reference/%<%Y%m%d%H%M%S>-${slug}.org"
+                    "#+title: ${title}\n#+options: tex:t toc:nil\n#+startup: inlineimages latexpreview\n#+filetags: :reference:\n")
+         :immediate-finish t
+         :unnarrowed t)
+        ("a" "article" plain "%?"
+         :if-new
+         (file+head "articles/%<%Y%m%d%H%M%S>-${slug}.org"
+                    "#+title: ${title}\n#+options: tex:t toc:nil\n#+startup: inlineimages latexpreview\n#+filetags: :article:\n")
+         :immediate-finish t
+         :unnarrowed t)))
 
 (with-eval-after-load 'org-roam
   (cl-defmethod org-roam-node-type ((node org-roam-node))
