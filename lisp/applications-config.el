@@ -315,7 +315,8 @@
   "I"  '(agent-shell-copy-session-id :wk "copy session ID"))
 
 (use-package whisper
-  :bind (("<f5>" . whisper-run))
+  :bind (("<f9>" . whisper-run)
+         ("<XF86Search>" . whisper-run))
   :config
   (setopt whisper-install-directory "~/.local/share/"
           whisper-install-whispercpp nil

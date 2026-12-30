@@ -2069,7 +2069,8 @@ The Gnu Guix interface.
 [[https://github.com/natrys/whisper.el][Whisper]] is a speech-to-text interface for emacs using OpenAI's speech recognition model.
 #+begin_src emacs-lisp :tangle "lisp/applications-config.el" :mkdirp yes
   (use-package whisper
-    :bind (("<f5>" . whisper-run))
+    :bind (("<f9>" . whisper-run)
+           ("<XF86Search>" . whisper-run))
     :config
     (setopt whisper-install-directory "~/.local/share/"
             whisper-install-whispercpp nil
