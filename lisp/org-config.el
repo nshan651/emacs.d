@@ -325,8 +325,8 @@
   :prefix "C-c"
   "a" '(org-agenda :wk "org agenda")
   "c" '(org-capture :wk "org capture")
-  "d" '(ns/open-custom-agenda :wk "main agenda dashboard")
-  )
+  "d" '((lambda () (interactive) (org-agenda nil "d")) :wk "main agenda dashboard")
+  "p" '((lambda () (interactive) (org-agenda nil "p")) :wk "projects agenda dashboard"))
 
 (with-eval-after-load 'org
   (org-babel-do-load-languages

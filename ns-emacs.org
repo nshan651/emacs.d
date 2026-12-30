@@ -194,9 +194,6 @@ Some Emacs commands are disabled by default. This means that Emacs will produce 
 
     (ns/load-lisp-config ns/file-list))
 
-  ;; Load gptel system prompts.
-  ;; (load (locate-user-emacs-file "etc/prompts.el"))
-
   ;; Also load `feed.el'.
   (load (locate-user-emacs-file "etc/feed.el"))
 #+end_src
@@ -1149,10 +1146,9 @@ We use visual-fill-column to center org-mode buffers for a more pleasing writing
     :prefix "C-c"
     "a" '(org-agenda :wk "org agenda")
     "c" '(org-capture :wk "org capture")
-    "d" '(ns/open-custom-agenda :wk "main agenda dashboard")
-    )
+    "d" '((lambda () (interactive) (org-agenda nil "d")) :wk "main agenda dashboard")
+    "p" '((lambda () (interactive) (org-agenda nil "p")) :wk "projects agenda dashboard"))
 #+end_src
-
 ** Babel
 To execute or export code in =org-mode= code blocks, you'll need to set up =org-babel-load-languages= for each language you'd like to use.  [[https://orgmode.org/worg/org-contrib/babel/languages.html][This page]] documents all of the languages that you can use with =org-babel=.
 
