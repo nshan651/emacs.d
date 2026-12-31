@@ -292,8 +292,7 @@
   (add-hook 'diff-mode-hook
             (lambda ()
               (when (string-match-p "\\*agent-shell-diff\\*" (buffer-name))
-                (evil-emacs-state))))
-  )
+                (evil-emacs-state)))))
 
 ;; agent-shell keybinds.
 (general-def 'override
@@ -310,10 +309,9 @@
   "y"  '(agent-shell-send-clipboard-image :wk "send clipboard image")
   "o"  '(agent-shell-insert-shell-command-output :wk "insert command output")
   ;; Manage the conversation
-  "n"  '(agent-shell-restart :wk "restart/clear conversation")
+  "R"  '(agent-shell-restart :wk "restart/clear conversation")
   "b"  '(agent-shell-fork :wk "fork session")
-  "R"  '(agent-shell-resume-session :wk "resume session by ID")
-  "p"  '(agent-shell-prompt-compose :wk "compose prompt in buffer")
+  "r"  '(agent-shell-resume-session :wk "resume session by ID")
   "w"  '(agent-shell-new-worktree-shell :wk "new worktree + shell")
   "I"  '(agent-shell-copy-session-id :wk "copy session ID"))
 

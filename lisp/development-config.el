@@ -133,7 +133,10 @@
 (use-package magit
   :commands (magit-status magit-project-status magit-toplevel)
   :custom
-  (magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1))
+  (magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1)
+  :config
+  (magit-auto-revert-mode 1)
+  (add-hook 'after-save-hook #'magit-after-save-refresh-status))
 
 (ns/leader-m 'override
   "s" '(magit-status :wk "git status")

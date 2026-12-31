@@ -1511,7 +1511,10 @@ I use the built-in =project.el= for project management. I switched away from [[h
   (use-package magit
     :commands (magit-status magit-project-status magit-toplevel)
     :custom
-    (magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1))
+    (magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1)
+    :config
+    (magit-auto-revert-mode 1)
+    (add-hook 'after-save-hook #'magit-after-save-refresh-status))
 
   (ns/leader-m 'override
     "s" '(magit-status :wk "git status")
@@ -2045,8 +2048,7 @@ The Gnu Guix interface.
     (add-hook 'diff-mode-hook
               (lambda ()
                 (when (string-match-p "\\*agent-shell-diff\\*" (buffer-name))
-                  (evil-emacs-state))))
-    )
+                  (evil-emacs-state)))))
 
   ;; agent-shell keybinds.
   (general-def 'override
@@ -2063,10 +2065,9 @@ The Gnu Guix interface.
     "y"  '(agent-shell-send-clipboard-image :wk "send clipboard image")
     "o"  '(agent-shell-insert-shell-command-output :wk "insert command output")
     ;; Manage the conversation
-    "n"  '(agent-shell-restart :wk "restart/clear conversation")
+    "R"  '(agent-shell-restart :wk "restart/clear conversation")
     "b"  '(agent-shell-fork :wk "fork session")
-    "R"  '(agent-shell-resume-session :wk "resume session by ID")
-    "p"  '(agent-shell-prompt-compose :wk "compose prompt in buffer")
+    "r"  '(agent-shell-resume-session :wk "resume session by ID")
     "w"  '(agent-shell-new-worktree-shell :wk "new worktree + shell")
     "I"  '(agent-shell-copy-session-id :wk "copy session ID"))
 #+end_src
