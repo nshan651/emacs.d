@@ -50,6 +50,7 @@
 ;; Disable line numbers for some modes
 (dolist (mode '(agent-shell-mode-hook
                 eshell-mode-hook
+                markdown-mode-hook
                 org-mode-hook
                 term-mode-hook
                 shell-mode-hook

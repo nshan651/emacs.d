@@ -2,6 +2,7 @@
 (use-package markdown-mode
   :hook
   (markdown-mode . flyspell-mode)
+  (markdown-mode . visual-line-mode)
   (markdown-mode . (lambda ()
                      (markdown-toggle-markup-hiding 1))))
 

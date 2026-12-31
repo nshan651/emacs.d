@@ -282,13 +282,14 @@
   :custom
   (org-bullets-bullet-list '("◉" "○" "●" "○" "●" "○" "●")))
 
-(defun ns/org-mode-visual-fill ()
-  (setq visual-fill-column-width 100
-        visual-fill-column-center-text t)
+(defun ns/visual-fill-setup ()
+  "Center text in a document buffer at a comfortable width."
+  (setq-local visual-fill-column-width 100
+              visual-fill-column-center-text t)
   (visual-fill-column-mode 1))
 
 (use-package visual-fill-column
-  :hook (org-mode . ns/org-mode-visual-fill))
+  :hook ((org-mode markdown-mode) . ns/visual-fill-setup))
 
 (use-package org-appear
   :hook (org-mode . org-appear-mode))
