@@ -266,6 +266,8 @@
   ;; Opencode
   (agent-shell-opencode-authentication
    (agent-shell-opencode-make-authentication :none t))
+  (agent-shell-opencode-acp-command
+   '("cx" "acp"))
   (agent-shell-preferred-agent-config 'opencode)
 
   ;; UI
