@@ -1340,6 +1340,30 @@ It can be useful to differentiate the different types of zettels at completion t
   (ns/leader-spc
     "ng" '(org-roam-ui-mode :wk "org roam ui graph"))
 #+end_src
+* Hyperbole
+#+begin_src emacs-lisp :tangle "lisp/org-roam-config.el" :mkdirp yes
+  (use-package hyperbole
+    :init
+    (hyperbole-mode 1)
+    (hywiki-mode :all)
+    :bind
+    (:map hyperbole-mode-map
+          ;; Bind Smart Keys: {M-RET} executes `action-key' and {C-u M-RET}
+          ;; executes `assist-key' via this next binding
+          ("M-RET" . hkey-either))
+    :custom
+    ;; Customize how Hyperbole and Org mode share the M-RET key:
+    (hsys-org-enable-smart-keys t)
+    ;; Customize the behavior of the <tab> and S-<tab> keys in a Koutline.
+    (kotl-mode:tab-flag nil)
+    ;; Setup contexts where ‘kotl-mode:tab-command’ should override
+    ;; `kotl-mode:tab-flag' and run ‘kotl-mode:indent-line’, often
+    ;; inserting a <tab> character.
+    (kotl-mode:emulate-tab nil)
+    ;; Configure whether `kotl-mode:indent-line' uses tabs and spaces or
+    ;; spaces only.
+    (kotl-mode:indent-tabs-mode nil))
+#+end_src
 * Development
 
 ** LSP
